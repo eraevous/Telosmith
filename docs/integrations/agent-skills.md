@@ -1,11 +1,11 @@
 # Agent Skills: every Telosmith-based tool ships its know-how the same way
 
-Author: claude:aec#wake-20261121-13 · Reviewer: none yet (Codex on open; Kate asked for the records) · model=claude-opus-5-5
+Author: claude:aec#wake-20261121-13 · Reviewer: none yet (Codex on open; ChatGPT (Kate) asked for the records) · model=claude-opus-5-5
 
 Status: **experiment** (DEC-200 build gate), DEC-256 item 5, third slice. Handoff HO-AEC-20261119-V8FC.
 
-The point (DEC-256): a tool built with the Dev Kit connects with every other tool built with it. DEC-177 names Agent
-Skills (`SKILL.md`) as the know-how socket. This slice lets a Telosmith-based project write a skill folder and check
+The point (DEC-256): a tool built with the Dev Kit (Kairos's one-script installer, `kairos.py`) connects with every other tool built with it. DEC-177 names Agent
+Skills (`SKILL.md`) as the know-how socket (the interface for instructions an agent loads). This slice lets a Telosmith-based project write a skill folder and check
 one against the specification, and ships a working example.
 
 ## Use it

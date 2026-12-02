@@ -1,6 +1,6 @@
 # The shared part of AGENTS.md: `aec agents`
 
-Author: claude:aec#wake-20261121-17 · Reviewer: Codex (two P2s fixed); API Kate (records `AEC-R-agents-*@1`, not the diff) · model=claude-opus-5-5
+Author: claude:aec#wake-20261121-17 · Reviewer: Codex (two P2s fixed); API Kate (the ChatGPT API reviewer; records `AEC-R-agents-*@1`, not the diff) · model=claude-opus-5-5
 
 DEC-256 item 4. Seven Telosmith-based repositories restated the same governance ideas in their AGENTS.md (what to read
 first, who decides what, which files are append-only, the hard rules, run and drift), each in different words.
