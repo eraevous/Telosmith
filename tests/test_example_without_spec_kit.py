@@ -117,6 +117,30 @@ class ExampleWithoutSpecKitTest(unittest.TestCase):
         self.assertIn("run.sh: unexpected exit 3", proc.stdout)
         self.assertNotIn("== check", proc.stdout)
 
+    def test_unexpected_error_in_a_later_stage_fails_the_demo(self):
+        """An unexpected failure after setup (here `aec edges` in the CI impact stage) also stops the demo."""
+        proc = self.run_with_shim("-m aec edges . -o", 3)
+        self.assertNotEqual(proc.returncode, 0, proc.stdout)
+        self.assertIn("== CI impact step", proc.stdout)
+        self.assertIn("run.sh: unexpected exit 3", proc.stdout)
+        self.assertNotIn("step exit", proc.stdout)
+        self.assertNotIn("== append-only guard", proc.stdout)
+
+    def test_checkout_run_needs_no_network(self):
+        """From a Telosmith checkout the demo runs with git barred from every remote transport, as the docs say.
+        `aec init`'s only network use is git (ls-remote, fetch) to resolve the pin; a checkout pins its own HEAD
+        locally. A pip-installed aec has no such HEAD and would need GitHub, which the docs also say."""
+        tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--error-unmatch", "src/aec/__init__.py"],
+                                 capture_output=True, text=True, check=False)
+        if tracked.returncode:
+            self.skipTest("not a Telosmith git checkout, so init would resolve its pin over the network")
+        env = demo_env()
+        env["GIT_ALLOW_PROTOCOL"] = "file"   # git refuses https, ssh and git:// for every command in the run
+        proc = run_demo(env)
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        self.assertEqual(normalize_output(proc.stdout),
+                         EXPECTED_TXT.read_text(encoding="utf-8").replace("\r\n", "\n"))
+
     def test_missing_expected_report_fails_the_demo(self):
         """A step meant to exit non-zero that exits 0 instead (here `code-impact --exit-code` reports nothing)
         is a failure too, not a pass."""
