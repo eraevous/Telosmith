@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from _platform import BASH, NO_BASH
 
@@ -114,6 +115,37 @@ class SettingsEditTests(unittest.TestCase):
         self.assertTrue(self.path.is_symlink())
         self.assertIn("PostToolUse", json.loads(real.read_text())["hooks"])
         self.assertEqual([p.name for p in real.parent.iterdir()], [real.name])  # no temp file left behind
+
+    @POSIX_ONLY
+    def test_uninstall_through_a_symlink_keeps_link_and_target_mode(self):
+        real = pathlib.Path(self.tmp.name) / "dotfiles" / "claude-settings.json"
+        real.parent.mkdir()
+        real.write_text(json.dumps({"model": "x"}))
+        os.chmod(real, 0o600)
+        self.path.symlink_to(real)
+        U.install(self.path, "/env/bin/python3", "a" * 64)
+        self.assertEqual(real.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(U.uninstall(self.path), "removed")
+        self.assertTrue(self.path.is_symlink())
+        self.assertEqual(json.loads(real.read_text()), {"model": "x"})
+        self.assertEqual(real.stat().st_mode & 0o777, 0o600)
+        self.assertEqual([p.name for p in real.parent.iterdir()], [real.name])
+
+    def test_a_failed_write_keeps_the_old_file_and_leaves_no_temp_file(self):
+        # Serialization fails after the temp file exists; then the rename itself fails. Both times the error reaches
+        # the caller, the settings file is unchanged (never truncated in place) and no temp file remains.
+        original = json.dumps({"model": "x"})
+        self.path.write_text(original)
+        with self.assertRaises(TypeError):
+            U._write(self.path, {"bad": object()})
+        self.assertEqual(self.path.read_text(), original)
+        self.assertEqual([p.name for p in self.path.parent.iterdir()], ["settings.json"])
+
+        with mock.patch.object(U.os, "replace", side_effect=OSError("replace refused")), \
+                self.assertRaises(OSError):
+            U.install(self.path, "/env/bin/python3", "a" * 64)
+        self.assertEqual(self.path.read_text(), original)
+        self.assertEqual([p.name for p in self.path.parent.iterdir()], ["settings.json"])
 
     @POSIX_ONLY
     def test_install_does_not_follow_a_planted_temp_link(self):
