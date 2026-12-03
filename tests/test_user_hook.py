@@ -77,6 +77,44 @@ class SettingsEditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             U.install(self.path, "/env/bin/python3", "a" * 64)
 
+    @unittest.skipIf(os.name == "nt", "POSIX permission bits and symlinks")
+    def test_install_keeps_a_private_settings_files_mode(self):
+        # settings.json can hold credentials under "env"; a 0600 file must not come back world-readable.
+        self.path.write_text(json.dumps({"env": {"SOME_TOKEN": "x"}}))
+        os.chmod(self.path, 0o600)
+        old = os.umask(0o022)
+        try:
+            U.install(self.path, "/env/bin/python3", "a" * 64)
+            self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
+            U.uninstall(self.path)
+            self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
+        finally:
+            os.umask(old)
+
+    @unittest.skipIf(os.name == "nt", "POSIX permission bits and symlinks")
+    def test_install_writes_through_a_symlinked_settings_file(self):
+        # A dotfile manager links ~/.claude/settings.json to a tracked file; installing must edit that file,
+        # not replace the link with a copy.
+        real = pathlib.Path(self.tmp.name) / "dotfiles" / "claude-settings.json"
+        real.parent.mkdir()
+        real.write_text(json.dumps({"model": "x"}))
+        self.path.symlink_to(real)
+        U.install(self.path, "/env/bin/python3", "a" * 64)
+        self.assertTrue(self.path.is_symlink())
+        self.assertIn("PostToolUse", json.loads(real.read_text())["hooks"])
+        self.assertEqual([p.name for p in real.parent.iterdir()], [real.name])  # no temp file left behind
+
+    @unittest.skipIf(os.name == "nt", "POSIX permission bits and symlinks")
+    def test_install_does_not_follow_a_planted_temp_link(self):
+        # The old fixed temp name (settings.json.telosmith-tmp) was opened with a plain write, following a
+        # symlink placed there.
+        victim = pathlib.Path(self.tmp.name) / "victim.txt"
+        victim.write_text("untouched")
+        (pathlib.Path(self.tmp.name) / "settings.json.telosmith-tmp").symlink_to(victim)
+        U.install(self.path, "/env/bin/python3", "a" * 64)
+        self.assertEqual(victim.read_text(), "untouched")
+        self.assertIn("PostToolUse", json.loads(self.path.read_text())["hooks"])
+
     def test_command_shape(self):
         cmd = U.hook_command("/my env/bin/python3", "c" * 64)
         self.assertIn("'/my env/bin/python3' -I -c ", cmd)  # absolute, quoted, isolated
