@@ -92,6 +92,16 @@ class SettingsEditTests(unittest.TestCase):
             os.umask(old)
 
     @unittest.skipIf(os.name == "nt", "POSIX permission bits and symlinks")
+    def test_a_new_settings_file_gets_the_umask_mode(self):
+        # mkstemp creates 0600; a settings file that didn't exist gets what an ordinary write would give it.
+        old = os.umask(0o027)
+        try:
+            U.install(self.path, "/env/bin/python3", "a" * 64)
+            self.assertEqual(self.path.stat().st_mode & 0o777, 0o640)
+        finally:
+            os.umask(old)
+
+    @unittest.skipIf(os.name == "nt", "POSIX permission bits and symlinks")
     def test_install_writes_through_a_symlinked_settings_file(self):
         # A dotfile manager links ~/.claude/settings.json to a tracked file; installing must edit that file,
         # not replace the link with a copy.
