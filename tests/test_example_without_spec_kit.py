@@ -126,6 +126,16 @@ class ExampleWithoutSpecKitTest(unittest.TestCase):
         self.assertNotIn("step exit", proc.stdout)
         self.assertNotIn("== append-only guard", proc.stdout)
 
+    def test_unexpected_error_inside_the_report_only_ci_snippet_fails_the_demo(self):
+        """The generated CI snippet exits 0 when its snapshot or code-impact fails (report-only by design). The
+        demo checks the job summary instead, so either failure still stops it (Codex on #122)."""
+        for match in ("-o .aec/before.jsonl", ".aec/before.jsonl .aec/edges.jsonl"):
+            with self.subTest(failing=match):
+                proc = self.run_with_shim(match, 3)
+                self.assertNotEqual(proc.returncode, 0, proc.stdout)
+                self.assertIn("run.sh: CI impact step: the job summary has no completed impact report", proc.stdout)
+                self.assertNotIn("== append-only guard", proc.stdout)
+
     def test_checkout_run_needs_no_network(self):
         """From a Telosmith checkout the demo runs with git barred from every remote transport, as the docs say.
         `aec init`'s only network use is git (ls-remote, fetch) to resolve the pin; a checkout pins its own HEAD

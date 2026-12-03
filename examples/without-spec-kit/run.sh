@@ -55,6 +55,10 @@ y = open('.aec/snippets/aec-ci.yml').read().split('run: |\n', 1)[1]
 print('\n'.join(l[10:] for l in y.splitlines()))
 PY
 step 0 "step exit %s" bash -c 'bash "$1" >/dev/null' _ "$work/ci_step.sh"; cat "$GITHUB_STEP_SUMMARY"
+# The CI snippet is report-only and exits 0 even when it skips or its report errors (by design: a code change
+# is not a CI failure), so its status proves nothing here. Check that the report itself ran to its summary.
+grep -q "^## Telosmith code-impact" "$GITHUB_STEP_SUMMARY" && grep -Eq "^[0-9]+ affected, " "$GITHUB_STEP_SUMMARY" ||
+  fail "CI impact step: the job summary has no completed impact report"
 
 echo "== append-only guard"
 echo '{"id": "C-1", "version": 2, "type": "claim", "tier": "candidate", "text": "Checkout totals are never negative, including after float pct.", "relations": [{"rel": "depends_on", "to": "R-1@1"}]}' >> .aec/records.jsonl
