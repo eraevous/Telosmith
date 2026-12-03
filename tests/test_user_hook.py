@@ -17,6 +17,7 @@ from _platform import BASH, NO_BASH
 from aec import userhook as U
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+POSIX_ONLY = unittest.skipIf(os.name == "nt", "POSIX permission bits and symlinks")
 
 
 class SettingsEditTests(unittest.TestCase):
@@ -77,7 +78,7 @@ class SettingsEditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             U.install(self.path, "/env/bin/python3", "a" * 64)
 
-    @unittest.skipIf(os.name == "nt", "POSIX permission bits and symlinks")
+    @POSIX_ONLY
     def test_install_keeps_a_private_settings_files_mode(self):
         # settings.json can hold credentials under "env"; a 0600 file must not come back world-readable.
         self.path.write_text(json.dumps({"env": {"SOME_TOKEN": "x"}}))
@@ -91,7 +92,7 @@ class SettingsEditTests(unittest.TestCase):
         finally:
             os.umask(old)
 
-    @unittest.skipIf(os.name == "nt", "POSIX permission bits and symlinks")
+    @POSIX_ONLY
     def test_a_new_settings_file_gets_the_umask_mode(self):
         # mkstemp creates 0600; a settings file that didn't exist gets what an ordinary write would give it.
         old = os.umask(0o027)
@@ -101,7 +102,7 @@ class SettingsEditTests(unittest.TestCase):
         finally:
             os.umask(old)
 
-    @unittest.skipIf(os.name == "nt", "POSIX permission bits and symlinks")
+    @POSIX_ONLY
     def test_install_writes_through_a_symlinked_settings_file(self):
         # A dotfile manager links ~/.claude/settings.json to a tracked file; installing must edit that file,
         # not replace the link with a copy.
@@ -114,7 +115,7 @@ class SettingsEditTests(unittest.TestCase):
         self.assertIn("PostToolUse", json.loads(real.read_text())["hooks"])
         self.assertEqual([p.name for p in real.parent.iterdir()], [real.name])  # no temp file left behind
 
-    @unittest.skipIf(os.name == "nt", "POSIX permission bits and symlinks")
+    @POSIX_ONLY
     def test_install_does_not_follow_a_planted_temp_link(self):
         # The old fixed temp name (settings.json.telosmith-tmp) was opened with a plain write, following a
         # symlink placed there.
