@@ -290,6 +290,26 @@ class Safety(Case):
                 self.assertIn("is a symlink", err)
         self.assertEqual(outside.read_text(encoding="utf-8"), before)
 
+    def test_a_symlink_planted_after_the_read_is_refused_not_replaced(self):
+        # _write's own guard, kept when it moved onto edges.write_replacing (#124)
+        self.with_markers()
+        outside = Path(self._tmp.name) / "outside.md"
+        outside.write_text("theirs\n", encoding="utf-8")
+        real_read = agents._read
+
+        def read_then_plant(path):
+            text = real_read(path)
+            path.unlink()
+            path.symlink_to(outside)
+            return text
+
+        with mock.patch("aec.agents._read", side_effect=read_then_plant):
+            code, _, err = self.agents("write")
+        self.assertEqual(code, 1)
+        self.assertIn("became a symlink", err)
+        self.assertTrue(self.md.is_symlink())
+        self.assertEqual(outside.read_text(encoding="utf-8"), "theirs\n")
+
     def test_symlinked_parent_folder_is_refused(self):
         outside = Path(self._tmp.name) / "elsewhere"
         outside.mkdir()
