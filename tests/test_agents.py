@@ -133,7 +133,7 @@ class KateRound7(Case):
     def test_a_failure_before_the_rename_leaves_the_original(self):
         self.with_markers()
         before = self.md.read_bytes()
-        with mock.patch("aec.agents.os.replace", side_effect=OSError("disk full")):
+        with mock.patch("aec.edges.os.replace", side_effect=OSError("disk full")):  # the write goes through edges.write_replacing
             with self.assertRaises(OSError):
                 self.agents("write")
         self.assertEqual(self.md.read_bytes(), before)
