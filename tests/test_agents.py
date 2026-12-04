@@ -133,7 +133,7 @@ class KateRound7(Case):
     def test_a_failure_before_the_rename_leaves_the_original(self):
         self.with_markers()
         before = self.md.read_bytes()
-        with mock.patch("aec.edges.os.replace", side_effect=OSError("disk full")):  # the write goes through edges.write_replacing
+        with mock.patch("aec.agents.os.replace", side_effect=OSError("disk full")):
             with self.assertRaises(OSError):
                 self.agents("write")
         self.assertEqual(self.md.read_bytes(), before)
@@ -291,7 +291,7 @@ class Safety(Case):
         self.assertEqual(outside.read_text(encoding="utf-8"), before)
 
     def test_a_symlink_planted_after_the_read_is_refused_not_replaced(self):
-        # _write's own guard, kept when it moved onto edges.write_replacing (#124)
+        # _write refuses, not replaces, a link planted after the read
         self.with_markers()
         outside = Path(self._tmp.name) / "outside.md"
         outside.write_text("theirs\n", encoding="utf-8")
@@ -311,7 +311,7 @@ class Safety(Case):
         self.assertEqual(outside.read_text(encoding="utf-8"), "theirs\n")
 
     def test_a_symlink_planted_while_the_temp_file_is_written_is_refused(self):
-        # the check runs just before the rename, as before #124 (Codex P2 on #124)
+        # the check runs just before the rename (Codex P2 on #124)
         self.with_markers()
         outside = Path(self._tmp.name) / "outside.md"
         outside.write_text("theirs\n", encoding="utf-8")
@@ -323,13 +323,21 @@ class Safety(Case):
             self.md.symlink_to(outside)
             return made
 
-        with mock.patch("aec.edges.tempfile.mkstemp", side_effect=mkstemp_then_plant):
+        with mock.patch("aec.agents.tempfile.mkstemp", side_effect=mkstemp_then_plant):
             code, _, err = self.agents("write")
         self.assertEqual(code, 1)
         self.assertIn("became a symlink", err)
         self.assertTrue(self.md.is_symlink())
         self.assertEqual(outside.read_text(encoding="utf-8"), "theirs\n")
         self.assertEqual(sorted(p.name for p in self.root.iterdir()), [".aec", ".git", "AGENTS.md"])
+
+    def test_a_rewrite_drops_setuid_and_setgid_bits(self):  # Codex security P2 on #124
+        self.with_markers()
+        os.chmod(self.md, 0o6755)
+        code, _, err = self.agents("write")
+        self.assertEqual(code, 0, err)
+        if os.name != "nt":  # POSIX_MODES (tests/_platform.py)
+            self.assertEqual(self.md.stat().st_mode & 0o7777, 0o755)
 
     def test_symlinked_parent_folder_is_refused(self):
         outside = Path(self._tmp.name) / "elsewhere"

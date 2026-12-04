@@ -605,7 +605,7 @@ def dumps(snap: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_replacing(path: str | Path, text: str, before_replace=None) -> None:
+def write_replacing(path: str | Path, text: str) -> None:
     """Write TEXT to PATH by renaming a fresh file onto it, never by opening PATH.
 
     Outputs usually live inside a checkout (`.aec/edges.jsonl`, `.aec/hook-before.jsonl`), and a branch
@@ -613,7 +613,6 @@ def write_replacing(path: str | Path, text: str, before_replace=None) -> None:
     would overwrite that file; a rename replaces the symlink itself instead. The new file gets the mode an
     ordinary write would (an existing regular file keeps its mode; a new file or a
     replaced symlink gets 0666 less the umask), and the temp file is removed on failure.
-    BEFORE_REPLACE, if given, is called just before the rename; whatever it raises aborts the write.
     """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -632,8 +631,6 @@ def write_replacing(path: str | Path, text: str, before_replace=None) -> None:
             os.umask(umask)
             mode = 0o666 & ~umask
         os.chmod(tmp, mode)
-        if before_replace is not None:
-            before_replace()
         os.replace(tmp, path)
     except BaseException:
         try:
