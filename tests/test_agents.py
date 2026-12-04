@@ -310,6 +310,27 @@ class Safety(Case):
         self.assertTrue(self.md.is_symlink())
         self.assertEqual(outside.read_text(encoding="utf-8"), "theirs\n")
 
+    def test_a_symlink_planted_while_the_temp_file_is_written_is_refused(self):
+        # the check runs just before the rename, as before #124 (Codex P2 on #124)
+        self.with_markers()
+        outside = Path(self._tmp.name) / "outside.md"
+        outside.write_text("theirs\n", encoding="utf-8")
+        real_mkstemp = tempfile.mkstemp
+
+        def mkstemp_then_plant(*a, **k):
+            made = real_mkstemp(*a, **k)
+            self.md.unlink()
+            self.md.symlink_to(outside)
+            return made
+
+        with mock.patch("aec.edges.tempfile.mkstemp", side_effect=mkstemp_then_plant):
+            code, _, err = self.agents("write")
+        self.assertEqual(code, 1)
+        self.assertIn("became a symlink", err)
+        self.assertTrue(self.md.is_symlink())
+        self.assertEqual(outside.read_text(encoding="utf-8"), "theirs\n")
+        self.assertEqual(sorted(p.name for p in self.root.iterdir()), [".aec", ".git", "AGENTS.md"])
+
     def test_symlinked_parent_folder_is_refused(self):
         outside = Path(self._tmp.name) / "elsewhere"
         outside.mkdir()

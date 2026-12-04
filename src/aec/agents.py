@@ -149,9 +149,10 @@ def updated(text: str | None, block: str, path: Path, append: bool) -> str:
 def _write(path: Path, text: str) -> None:
     """Replace PATH atomically with edges.write_replacing (a fresh temp file renamed over it, never written
     through a symlink; an existing file keeps its mode, a new one gets 0666 less the umask)."""
-    if path.is_symlink():  # _read refused a symlink; one planted since is refused too, not replaced
-        raise AgentsError(f"{path}: became a symlink while writing; refused")
-    write_replacing(path, text)
+    def refuse_symlink() -> None:  # _read refused a symlink; one planted since is refused too, not replaced
+        if path.is_symlink():
+            raise AgentsError(f"{path}: became a symlink while writing; refused")
+    write_replacing(path, text, before_replace=refuse_symlink)
 
 
 def add_parser(sub) -> None:
