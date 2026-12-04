@@ -307,10 +307,31 @@ def _load(path: Path) -> dict:
 
 
 def _write(path: Path, data: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".telosmith-tmp")
-    tmp.write_text(json.dumps(data, indent=2) + "\n")
-    os.replace(tmp, path)
+    """Replace the settings file atomically without loosening it.
+
+    - A symlinked settings file (a dotfile manager's link) is edited at its target; the link stays.
+    - The new file keeps the old one's permission bits: settings.json can hold credentials under "env", and
+      a 0600 file must not come back 0644 under a 022 umask. A new file gets the umask's usual mode.
+    - The temporary file is a fresh mkstemp name (O_EXCL, never a fixed name), so a link planted next to the
+      settings file is never followed."""
+    target = Path(os.path.realpath(path))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        mode = target.stat().st_mode & 0o7777
+    except FileNotFoundError:
+        umask = os.umask(0)
+        os.umask(umask)
+        mode = 0o666 & ~umask
+    fd, tmp = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".telosmith-tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(data, indent=2) + "\n")
+        os.chmod(tmp, mode)
+        os.replace(tmp, target)
+    except BaseException:
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(tmp)
+        raise
 
 
 def install(path: Path, python: str, pin: str) -> str:
