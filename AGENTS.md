@@ -5,7 +5,8 @@ Telosmith was called AEC until November 2026. The package, the `aec` command and
 Telosmith keeps the reasons for a change attached to the code and flags conclusions
 whose recorded support changed. Deterministic results are **structural**; a
 passing check does not establish semantic correctness or purpose achievement.
-Read `README.md`, `.specify/memory/constitution.md`, and the feature's spec,
+Read `README.md`, `.specify/memory/constitution.md` (Spec Kit's constitution: the
+project's governance charter), and the feature's spec,
 plan and tasks before implementing. No runtime dependencies beyond Python 3.10+.
 
 ## Which source governs which question

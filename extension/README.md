@@ -1,6 +1,6 @@
 # AEC Spec Kit extension
 
-Adds AEC's checks to the Spec Kit flow (Spec Kit ≥ 1.2.0). All hooks are **optional** and **report-only**: they never edit specs, plans, tasks, the constitution or records.
+Adds AEC's checks to the Spec Kit flow (Spec Kit ≥ 1.2.0). All hooks are **optional** and **report-only**: they never edit specs, plans, tasks, the constitution (Spec Kit's governance charter) or records.
 
 | hook | command | what it reports |
 |---|---|---|
