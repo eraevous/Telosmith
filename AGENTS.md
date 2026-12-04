@@ -5,7 +5,8 @@ Telosmith was called AEC until November 2026. The package, the `aec` command and
 Telosmith keeps the reasons for a change attached to the code and flags conclusions
 whose recorded support changed. Deterministic results are **structural**; a
 passing check does not establish semantic correctness or purpose achievement.
-Read `README.md`, `.specify/memory/constitution.md`, and the feature's spec,
+Read `README.md`, `.specify/memory/constitution.md` (Spec Kit's constitution: the
+project's governance charter), and the feature's spec,
 plan and tasks before implementing. No runtime dependencies beyond Python 3.10+.
 
 ## Which source governs which question
@@ -72,6 +73,13 @@ Run from the repository root with PYTHONPATH=src:
 | `python -m aec agents` | Render the shared governance block of AGENTS.md from the repository config (`docs/integrations/agents-md.md`) |
 | `python -m aec manifest validate` | Check a tool manifest against schema 1.0; runs nothing (`docs/integrations/manifest.md`) |
 | `python -m aec manifest build\|check` | Build a manifest from the configured MCP server, or compare one with a fresh build; needs `--trust-config` (`docs/integrations/manifest-build.md`) |
+| `python -m aec speckit` | Regenerate a feature spec's record-derived blocks (`derive`) or report spec/record drift (`drift`, writes nothing) (`docs/integrations/spec-kit-derive.md`) |
+| `python -m aec hook` | Install, remove, print or verify the user-level Claude Code hook; also the hook bodies it runs (`docs/integrations/user-level-hook.md`) |
+| `python -m aec pin-check` | In an adopting repository, exit 0 only when the installed Telosmith is the commit its upstream pin names (`docs/integrations/snippets.md`) |
+| `python -m aec config` | Show or check the repository's config file, if any (`docs/integrations/repo-config.md`) |
+| `python -m aec snippets` | Show the hook or CI snippet `init` would write, or check committed copies against a fresh render (`docs/integrations/snippets.md`) |
+| `python -m aec a2a` | Build or check an A2A 1.0 Agent Card (`docs/integrations/a2a.md`) |
+| `python -m aec skills` | Write a SKILL.md folder from a template or check skill folders (`docs/integrations/agent-skills.md`) |
 
 Source check/show/search are offline and read-only. Anchors/rationale live in
 Record.data. Filesystem anchor states are warnings; malformed anchor shapes are
