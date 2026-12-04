@@ -238,7 +238,6 @@ class Derive(unittest.TestCase):
         code, out = self.r.run("speckit", "derive", str(self.r.feature), "--insert")
         self.assertEqual(code, 0, out)
 
-    @unittest.skipUnless(os.name == "posix", "POSIX modes")
     def test_a_symlinked_spec_keeps_its_target_mode(self):  # Codex security P2 on #124: never widen a 0600 target
         private = self.r.spec.parent / "private.md"
         private.write_bytes(self.r.spec.read_bytes())
@@ -247,7 +246,9 @@ class Derive(unittest.TestCase):
         self.r.spec.symlink_to(private)
         code, out = self.r.run("speckit", "derive", str(self.r.feature), "--insert")
         self.assertEqual(code, 0, out)
-        self.assertEqual(self.r.spec.stat().st_mode & 0o777, 0o600)
+        self.assertFalse(self.r.spec.is_symlink())
+        if os.name != "nt":  # POSIX_MODES (tests/_platform.py): Windows has no 0o600 to keep
+            self.assertEqual(self.r.spec.stat().st_mode & 0o777, 0o600)
 
     def test_derive_refuses_to_write_the_records_file(self):  # violation (Copilot, #73)
         rec = self.r.root / ".aec" / "records.jsonl"
