@@ -4,8 +4,8 @@ DEC-256 item 5 asks that anything built on Telosmith can connect to anything els
 [A2A](https://a2a-protocol.org/) Agent Card is how an agent tells another agent what it is, where to
 reach it and which skills it offers. `aec a2a` builds that card the same way for every project and
 checks one you already have. This is the second slice of item 5 (the first is the MCP server, #95),
-and an experiment under DEC-200: it is not yet proved compatible with anything. The Lydian
-compatibility test (item 6) is what will prove it.
+and an experiment under DEC-200: it is not yet proved compatible with anything. The compatibility test
+(item 6) in Lydian, the shared test kit and CI every Kairos repository runs, is what will prove it.
 
 ## Build a card
 
