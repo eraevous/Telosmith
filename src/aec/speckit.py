@@ -26,7 +26,6 @@ import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .edges import write_replacing
 from .records import Finding, Record, Store
 
 OPEN_RE = re.compile(r"^<!-- telosmith:derived (?P<attrs>[^>]*?)\s*-->[ \t\r]*$", re.M)
@@ -411,6 +410,25 @@ def spec_files(paths: list[Path]) -> list[Path]:
     return out
 
 
+def _write(path: Path, text: str) -> None:
+    """Atomic replace through a uniquely named, exclusively created temp file beside the target, keeping the
+    target's permissions; the temp file is removed on failure (Copilot review on #73: a fixed scratch name could
+    truncate an unrelated file or follow a symlink)."""
+    import tempfile
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".telosmith-tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(text.encode("utf-8"))
+        os.chmod(tmp, path.stat().st_mode & 0o7777)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except FileNotFoundError:
+            pass
+        raise
+
+
 def _load(rec_path: Path) -> Store | None:
     """Load records; refuse a partial ledger (Copilot review on #73): records the loader dropped as errors would
     silently vanish from derived blocks or make drift look clean."""
@@ -470,7 +488,7 @@ def cmd_derive(a) -> int:
         if a.check:
             print(f"{path}: would regenerate {what}")
         else:
-            write_replacing(path, res.text)  # never through a symlink; temp removed on failure (Copilot on #73)
+            _write(path, res.text)
             print(f"{path}: regenerated {what}")
     return 1 if (a.check and would_change) else 0
 
