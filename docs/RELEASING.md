@@ -3,7 +3,9 @@
 Only Zach pushes release tags. Checklist for v0.6.0 (adapt the numbers for later releases):
 
 1. Merge the release-readiness PR. Check that `pyproject.toml`, `aec.__version__` and the newest
-   CHANGELOG heading name the same version (`tests/test_install.py` checks this).
+   CHANGELOG heading name the same version (`tests/test_install.py` checks this). The bump touches
+   `src/aec/__init__.py`, so CI's record-touch step needs a commit in the PR with the trailer
+   `AEC-Record: none - version bump for the release; no behavior or record change`.
 2. Tag **the release PR's exact merge commit, named by its full 40-character SHA**, never `main` as it
    later stands: other PRs may land on `main` between the merge and the tag. Read the SHA from the merged PR
    (`gh api repos/eraevous/Telosmith/pulls/<n> --jq .merge_commit_sha`) and run:
