@@ -5,6 +5,23 @@ All notable changes to Telosmith (formerly AEC). Versions follow [semantic versi
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+
+Summary of what 0.6.0 adds over 0.5.0 (details in the sections below). When this entry was written, v0.5.0 had no
+tag (the latest tag was v0.4.1); 0.6.0 is the release-readiness step chosen instead of tagging 0.5.0 late
+(HO-AEC-20261215-G8WP).
+- A per-repository `.aec/config.json` with `aec config show|check`, read by `init` and the commands whose records
+  path is optional (DEC-256 item 1).
+- New commands: `aec snippets show|check`, `aec agents show|write|check`, `aec skills new|check`, `aec manifest
+  validate` (DEC-256 items 3, 4, 5 and 7), `aec pin-check`, and the draft user-level hook (`aec hook
+  install|uninstall|print|verify|run`, DEC-223 proposed).
+- The authority socket as a declared A2A card extension (`aec a2a card --authority-needs|accepts|grants`, checked
+  by `aec a2a check`).
+- `aec init` pins the generated CI job to a full commit SHA, keeps an existing pin file, and offers an opt-in
+  one-line hook (`--hook-style line`).
+- Security fixes to output writes and the generated hook; CI on Linux, macOS and Windows.
+- Release process: `docs/RELEASING.md` now tags the release PR's exact merge commit, named by its full SHA.
+
 ### Changed (CI, HO-AEC-20261123-ER2R, DEC-270 (7))
 - CI runs the tests on macOS and Windows (Python 3.12) as well as Linux (3.10-3.13). Each job writes its skipped
   tests, with their reasons, to the job summary, so what a platform doesn't run is stated by CI. The bash demo
