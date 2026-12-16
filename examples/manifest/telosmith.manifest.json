@@ -3,7 +3,7 @@
   "tool": {
     "id": "telosmith",
     "name": "Telosmith",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "description": "Governance records for agentic coding: purpose, requirement and decision records, checks, and the sockets every Dev Kit tool shares."
   },
   "sockets": {
@@ -23,7 +23,7 @@
       ],
       "serverInfo": {
         "name": "telosmith",
-        "version": "0.5.0"
+        "version": "0.6.0"
       },
       "capabilities": {
         "tools": {
