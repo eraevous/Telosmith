@@ -1,6 +1,6 @@
 # Per-repository config: `.aec/config.json`
 
-Author: claude:aec#wake-20261120-19 · Reviewer: API Kate (records `AEC-R-repo-config-*@2`, independent); Codex · model=claude-opus-5-5
+Author: claude:aec#wake-20261120-19 · Reviewer: API Kate (the ChatGPT API reviewer; records `AEC-R-repo-config-*@2`, independent); Codex · model=claude-opus-5-5
 
 Decided by Zach on Telosmith#94 (`AEC-D-repo-config@2`). Handoff HO-AEC-20261119-V8FC, DEC-256 item 1.
 First slice (#97): the loader, the schema, precedence, and `aec init`. Second slice: the commands whose records

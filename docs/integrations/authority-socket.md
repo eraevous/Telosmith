@@ -1,10 +1,10 @@
 # Authority socket: a declared field, protocol undecided
 
-Author: claude:aec#wake-20261121-13 · Reviewer: none yet (Codex on open; Kate asked for the records) · model=claude-opus-5-5
+Author: claude:aec#wake-20261121-13 · Reviewer: none yet (Codex on open; ChatGPT (Kate) asked for the records) · model=claude-opus-5-5
 
 Status: **experiment** (DEC-200 build gate), DEC-256 item 5, third slice. Handoff HO-AEC-20261119-V8FC.
 
-DEC-185 makes authority part of the socket model: a component declares what authority it needs and what it accepts
+DEC-185 makes authority part of the socket model (sockets are a tool's interfaces, each named by its protocol: MCP, A2A, Agent Skills): a component declares what authority it needs and what it accepts
 or grants, and authority reaches it only through that socket. The protocol is undecided (R&D; DEC-197 starts its
 design from an ontology). Until there is one, a Telosmith-based tool can only **declare**. This page is the
 specification the declaration's URI points at.

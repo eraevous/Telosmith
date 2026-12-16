@@ -1,6 +1,6 @@
 # Tool manifest schema (Agent Card plus MCP listings)
 
-Author: claude:aec#wake-20261121-21 · Reviewer: none yet (Codex on open; Kate asked for the records) · model=claude-opus-5-5
+Author: claude:aec#wake-20261121-21 · Reviewer: none yet (Codex on open; ChatGPT (Kate) asked for the records) · model=claude-opus-5-5
 
 Status: **decided** (`AEC-D-manifest-schema@3`, accepted). Zach, on Telosmith#103, 2026-11-22T20:41:53Z (comment
 7085475083): "Option B is good. The path proposed is acceptable. put network use and model use in v1, with room for
@@ -11,8 +11,8 @@ build|check`, which start the server and compare a fresh build, come in a later 
 
 ## What it is for
 
-A tool built with the Dev Kit connects with every other one (DEC-256). The manifest is the one file another tool,
-an agent or a reviewer reads to learn **what sockets this tool has and what each one looks like on the wire**,
+A tool built with the Dev Kit (Kairos's one-script installer, `kairos.py`) connects with every other one (DEC-256). The manifest is the one file another tool,
+an agent or a reviewer reads to learn **what sockets (interfaces: MCP, A2A, Agent Skills and the rest) this tool has and what each one looks like on the wire**,
 without running it. It does not replace the live sockets: a client still discovers an MCP server over MCP and an
 agent through its A2A Agent Card. The manifest is the committed, checkable copy of those answers, plus the two things
 no standard carries yet: the authority declaration (DEC-185) and the sockets that aren't MCP or A2A yet.
@@ -124,7 +124,7 @@ of this decision.
 
 ## Prospero's provisional manifest, mapped
 
-| Prospero today (`kairos.tool-manifest.provisional`) | This proposal |
+| Prospero (the Kairos editorial-packet tool) today (`kairos.tool-manifest.provisional`) | This proposal |
 |---|---|
 | `tool`, `version`, `purpose` | `tool.id`, `tool.version`, `tool.description` |
 | `sockets.information_in` (a content folder, MCP planned) | `sockets.other` (kind folder, direction in, `planned`: MCP resource) until it is an MCP resource, then `mcp.resources` |
