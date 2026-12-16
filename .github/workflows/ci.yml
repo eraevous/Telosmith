@@ -79,6 +79,7 @@ jobs:
       - name: Demo (examples/without-spec-kit/run.sh)
         if: runner.os != 'Windows'
         run: |
+          set -o pipefail   # run.sh exits non-zero on any unexpected failure; tee must not hide it
           PYTHONPATH="$PWD/src" bash examples/without-spec-kit/run.sh | tee "$RUNNER_TEMP/demo.log"
           tail -1 "$RUNNER_TEMP/demo.log" | grep -qx "exit 1 (edited in place)"
       - name: Demo skipped on Windows (named skip)
