@@ -8,7 +8,7 @@ Codex++ purpose files. For what the results mean, see the
 ## Install
 
 ```bash
-pip install "git+https://github.com/eraevous/Telosmith.git@main"   # 0.5.0 on main; tag v0.5.0 pending
+pip install "git+https://github.com/eraevous/Telosmith.git@main"   # 0.6.0 on main; tag v0.6.0 pending
 aec --version
 ```
 
@@ -81,7 +81,7 @@ git worktree add /tmp/aec-base main && aec edges /tmp/aec-base -o .aec/before.js
   record errors, then compares the working tree with `HEAD` (snapshotted to `.aec/hook-before.jsonl`, so your own
   `.aec/before.jsonl` is left alone). When linked code changed, or reaches a change, the report goes to the agent
   (stderr, exit 2). Nothing is printed otherwise. It runs the `aec` installed in your environment, which needs
-  `code-impact --exit-code`: Telosmith 0.5.0 or later, installed from a commit pin until the v0.5.0 tag exists
+  `code-impact --exit-code`: Telosmith 0.5.0 or later, installed from a commit pin until the v0.6.0 tag exists
   (v0.4.1 lacks it; the hook says so). It reaches one call by default; to have it point two calls away, add
   ` --reach-depth 2` after `--exit-code` in the hook's `command` string.
 - **CI job** (`.aec/snippets/aec-ci.yml`): compares the merge-base with the checkout and writes the report to the

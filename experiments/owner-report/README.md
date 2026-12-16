@@ -5,7 +5,7 @@ human control' report - I frequently have no idea what levers I actually need to
 making." It serves the ambition AMB-owner-reporting.
 
 **What it is.** `owner_report.py` reads the project's records where they already are: open pull requests,
-relay-kit decisions, handoffs and candidates, and Telosmith's records. It prints one Markdown report:
+relay-kit's decisions, handoffs and candidates (relay-kit: the owner's coordination tool and records), and Telosmith's records. It prints one Markdown report:
 1. **Your levers:** every item waiting on the owner (land, merge, route, decide, authorise, confirm, investigate),
    the choice it is, and **what happens if you do nothing**. Stacked PRs are listed in merge order.
 2. **Choices you're making by default:** items that have waited long enough that no action is the decision.

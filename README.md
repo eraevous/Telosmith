@@ -84,8 +84,8 @@ static-analysis snapshot of what defines, calls and imports what.
 ## Install
 
 ```bash
-pip install "git+https://github.com/eraevous/Telosmith.git@main"   # 0.5.0 on main; tag v0.5.0 pending
-aec --version        # aec 0.5.0 (telosmith --version works too)
+pip install "git+https://github.com/eraevous/Telosmith.git@main"   # 0.6.0 on main; tag v0.6.0 pending
+aec --version        # aec 0.6.0 (telosmith --version works too)
 ```
 
 Python 3.10 or newer; no runtime dependencies beyond the standard library.
