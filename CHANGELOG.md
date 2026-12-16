@@ -5,6 +5,14 @@ All notable changes to Telosmith (formerly AEC). Versions follow [semantic versi
 
 ## [Unreleased]
 
+### Fixed (security idle cycle, lane-rules §5)
+- `aec hook install|uninstall` no longer loosens or replaces the settings file it edits. It kept writing through a
+  fixed temp name (`settings.json.telosmith-tmp`, opened with a plain write, so a link planted there was followed)
+  and renamed it over the file with the umask's mode, so a private 0600 `~/.claude/settings.json` (which can hold
+  credentials under `env`) came back 0644, and a symlinked one (a dotfile manager's link) was replaced by a copy.
+  It now writes a fresh `mkstemp` file, keeps the old file's mode, and edits a symlinked file at its target, as
+  `edges.write_replacing` and `speckit._write` already did.
+
 ## [0.6.0] - 2026-12-15
 
 Summary of what 0.6.0 adds over 0.5.0 (details in the sections below). When this entry was written, v0.5.0 had no
