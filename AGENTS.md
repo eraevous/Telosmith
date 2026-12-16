@@ -72,6 +72,7 @@ Run from the repository root with PYTHONPATH=src:
 | `python -m aec mcp` | Serve the records over MCP on stdio, read-only (`docs/integrations/mcp.md`) |
 | `python -m aec agents` | Render the shared governance block of AGENTS.md from the repository config (`docs/integrations/agents-md.md`) |
 | `python -m aec manifest validate` | Check a tool manifest against schema 1.0; runs nothing (`docs/integrations/manifest.md`) |
+| `python -m aec manifest build\|check` | Build a manifest from the configured MCP server, or compare one with a fresh build; needs `--trust-config` (`docs/integrations/manifest-build.md`) |
 | `python -m aec speckit` | Regenerate a feature spec's record-derived blocks (`derive`) or report spec/record drift (`drift`, writes nothing) (`docs/integrations/spec-kit-derive.md`) |
 | `python -m aec hook` | Install, remove, print or verify the user-level Claude Code hook; also the hook bodies it runs (`docs/integrations/user-level-hook.md`) |
 | `python -m aec pin-check` | In an adopting repository, exit 0 only when the installed Telosmith is the commit its upstream pin names (`docs/integrations/snippets.md`) |

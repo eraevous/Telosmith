@@ -5,6 +5,12 @@ All notable changes to Telosmith (formerly AEC). Versions follow [semantic versi
 
 ## [Unreleased]
 
+### Added (AEC-R-manifest-build-impl@1, DEC-256 item 5 slice 2)
+- `aec manifest build|check --trust-config [--root DIR]` build `telosmith.manifest/1.0` from the repository's own
+  `.aec/config.json` (new optional `manifest` section) and one fresh MCP 2026-07-28 session, or compare a fresh build
+  with the committed file by JSON path. Neither launches anything without `--trust-config`. Rules:
+  `docs/integrations/manifest-build.md`.
+
 ## [0.6.0] - 2026-12-15
 
 Summary of what 0.6.0 adds over 0.5.0 (details in the sections below). When this entry was written, v0.5.0 had no
