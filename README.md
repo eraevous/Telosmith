@@ -84,7 +84,7 @@ static-analysis snapshot of what defines, calls and imports what.
 ## Install
 
 ```bash
-pip install "git+https://github.com/eraevous/Telosmith.git@main"   # 0.6.0 on main; tag v0.6.0 pending
+pip install "git+https://github.com/eraevous/Telosmith.git@v0.6.0"
 aec --version        # aec 0.6.0 (telosmith --version works too)
 ```
 
