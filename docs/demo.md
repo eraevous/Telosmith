@@ -22,7 +22,7 @@ set a git identity first (`git config --global user.name "You"` and `user.email`
 ## 0. Install
 
 ```bash
-pip install "git+https://github.com/eraevous/Telosmith.git@main"   # 0.6.0 on main; tag v0.6.0 pending
+pip install "git+https://github.com/eraevous/Telosmith.git@v0.6.0"
 aec --version; telosmith --version
 ```
 
